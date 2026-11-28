@@ -57,6 +57,57 @@ local function test_in_buffer_clear()
   assert_eq(#marks, 0, "extmarks cleared")
 end
 
+local function test_clear_all_clears_source_buffer_from_preview_buffer()
+  local source = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(source, 0, -1, false, {
+    "```mermaid",
+    "graph TD",
+    "A-->B",
+    "```",
+  })
+  local block = {
+    bufnr = source,
+    range = { start_row = 0, end_row = 3 },
+    content = "graph TD\nA-->B",
+    hash = vim.fn.sha256("graph TD\nA-->B"),
+  }
+  targets.show(block, "A-->B", config.normalize({ render = { format = "ascii" } }))
+
+  local preview = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(preview)
+  targets.clear_all()
+
+  local marks = vim.api.nvim_buf_get_extmarks(
+    source,
+    vim.api.nvim_create_namespace("beautiful_mermaid"),
+    0,
+    -1,
+    {}
+  )
+  assert_eq(#marks, 0, "source extmarks cleared while preview buffer is current")
+end
+
+local function test_clear_all_clears_only_mermaid_owned_images()
+  local cleared = 0
+  package.loaded.image = {
+    from_file = function()
+      return {
+        render = function() end,
+        clear = function()
+          cleared = cleared + 1
+        end,
+      }
+    end,
+  }
+
+  local image_backend = require("beautiful_mermaid.deps.image_backend")
+  image_backend.render(101, 0, 0, "/tmp/first.png", { id = "first" })
+  image_backend.render(202, 0, 0, "/tmp/second.png", { id = "second" })
+  image_backend.clear_all()
+
+  assert_eq(cleared, 2, "all Mermaid-owned images cleared")
+end
+
 local function test_export_path_builder()
   local tmp_dir = vim.fn.tempname()
   vim.fn.mkdir(tmp_dir)
@@ -73,6 +124,8 @@ test_config_defaults()
 test_parser_markdown()
 test_buffer_config_override()
 test_in_buffer_clear()
+test_clear_all_clears_source_buffer_from_preview_buffer()
+test_clear_all_clears_only_mermaid_owned_images()
 test_export_path_builder()
 
 -- Theme integration tests

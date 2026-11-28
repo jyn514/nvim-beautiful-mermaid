@@ -27,6 +27,10 @@ function M.clear(bufnr)
   return in_buffer.clear(bufnr)
 end
 
+function M.clear_all()
+  return in_buffer.clear_all()
+end
+
 function M.export_output(output, cfg, path)
   return external.export_output(output, cfg, path)
 end

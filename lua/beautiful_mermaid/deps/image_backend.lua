@@ -113,12 +113,12 @@ function M.clear(bufnr, id)
   state.images[bufnr] = nil
 end
 
-function M.clear_all_global()
-  local api = get_api()
-  if not api then
-    return
+function M.clear_all()
+  for _, images in pairs(state.images) do
+    for _, image in pairs(images) do
+      image:clear()
+    end
   end
-  api.clear()
   state.images = {}
 end
 

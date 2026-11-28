@@ -155,8 +155,7 @@ function M.clear_current()
 end
 
 function M.clear_all()
-  local bufnr = vim.api.nvim_get_current_buf()
-  targets.clear(bufnr)
+  targets.clear_all()
   M.preview_close()
   M.split_close()
 end

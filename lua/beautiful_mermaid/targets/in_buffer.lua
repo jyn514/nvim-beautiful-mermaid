@@ -179,4 +179,13 @@ function M.clear(bufnr, start_row, end_row, id)
   end
 end
 
+function M.clear_all()
+  image_backend.clear_all()
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(bufnr) then
+      vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
+    end
+  end
+end
+
 return M
