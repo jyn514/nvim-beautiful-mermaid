@@ -6,6 +6,7 @@
     "beautiful-mermaid": "0.1.2"
   },
   "scripts": {
-    "bundle": "bun build scripts/vendor/entry.ts --target=node --format=cjs --outfile scripts/vendor/beautiful-mermaid.bundle.cjs --minify"
+    "bundle": "bun build scripts/vendor/entry.ts --target=node --format=cjs --outfile scripts/vendor/beautiful-mermaid.bundle.cjs --minify",
+    "test": "bun test"
   }
 }
