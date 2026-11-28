@@ -55,6 +55,14 @@ local function block_id(bufnr, start_row)
   return "bm-" .. bufnr .. "-" .. start_row
 end
 
+local function window_for_buffer(bufnr)
+  local current = vim.api.nvim_get_current_win()
+  if vim.api.nvim_win_get_buf(current) == bufnr then
+    return current
+  end
+  return vim.fn.win_findbuf(bufnr)[1]
+end
+
 function M.show(block, output, cfg)
   local bufnr = block.bufnr or vim.api.nvim_get_current_buf()
   local row = block.range.end_row
@@ -99,12 +107,18 @@ function M.show(block, output, cfg)
           end
         end
         if vim.fn.filereadable(paths.png) == 1 then
+          local window = window_for_buffer(bufnr)
+          local width = cfg.image.max_width
+          if not width and window then
+            width = vim.api.nvim_win_get_width(window)
+          end
           image_backend.render(bufnr, row + 1, 0, paths.png, {
             id = id,
-            width = cfg.image.max_width,
+            window = window,
+            width = width,
             height = cfg.image.max_height,
-            max_width_window_percentage = 80,
-            max_height_window_percentage = 60,
+            max_width_window_percentage = 100,
+            max_height_window_percentage = 100,
           })
           local padding = math.max(1, cfg.image.padding_rows)
           local blanks = {}
